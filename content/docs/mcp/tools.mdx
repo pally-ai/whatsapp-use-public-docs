@@ -105,6 +105,12 @@ Use `whatsapp_resolve_conversation` instead when the agent needs a target for re
 | `whatsapp_create_group` | `whatsapp:write` | `name`, `participants` | Create a WhatsApp group. Optional `announce` and `locked`. |
 | `whatsapp_update_group_participants` | `whatsapp:write` | `group_jid`, `participants`, `action` | Add, remove, promote, or demote group participants. |
 
+## Retry without sending twice
+
+`whatsapp_send_message`, `whatsapp_reply_to_message`, `whatsapp_send_media`, `whatsapp_send_image`, `whatsapp_send_poll`, `whatsapp_react_to_message`, `whatsapp_edit_message`, and `whatsapp_delete_message` accept an optional `client_ref` string. Choose one value per message you intend to send.
+
+If you repeat a tool call with the same `client_ref` on the same connection within 24 hours, the tool does not send again. It returns the first call's result with `"replayed": true`. If the first send started but its outcome was never recorded, the tool returns an error with `"code": "client_ref_in_progress"`; check the chat before you send again. Reusing a `client_ref` for a different tool returns an error with `"code": "client_ref_conflict"`.
+
 ## Example tool request
 
 ```json
