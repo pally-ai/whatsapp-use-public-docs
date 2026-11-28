@@ -416,7 +416,7 @@ paths:
     get:
       tags: [WhatsApp]
       summary: Search messages
-      description: Full-text search across synced message bodies.
+      description: Full-text search across synced message bodies and senders, ranked by relevance with newer messages first on ties. Any part of a word of three or more characters matches, ignoring case and accents. The response's `complete` is `false` when the search stopped at the server deadline before it checked every message, so a message it did not return may still exist; narrow the query, sender, conversation, or time range and retry.
       operationId: searchMessages
       parameters:
         - $ref: "#/components/parameters/ConnectionIdHeader"
@@ -455,7 +455,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MessagePage"
+                allOf:
+                  - $ref: "#/components/schemas/MessagePage"
+                  - type: object
+                    properties:
+                      complete:
+                        type: boolean
+                        description: False when the search stopped at the server deadline before it checked every message.
+                      warning:
+                        type: string
         "401":
           $ref: "#/components/responses/Unauthorized"
   /v1/whatsapp/messages/{message_id}:
