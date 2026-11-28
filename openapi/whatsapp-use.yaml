@@ -986,6 +986,9 @@ components:
                 type: string
               command:
                 $ref: "#/components/schemas/CommandRecord"
+              replayed:
+                type: boolean
+                description: True when client_ref named an earlier request; nothing was sent again.
   schemas:
     Error:
       type: object
@@ -1168,6 +1171,9 @@ components:
           type: string
         text:
           type: string
+        client_ref:
+          type: string
+          description: Optional key you choose, one per intended message. A repeat with the same client_ref on this connection within 24 hours does not send again and returns the first response with replayed set to true.
     MessageActionRequest:
       type: object
       required: [message_id]
@@ -1188,6 +1194,9 @@ components:
           type: string
         emoji:
           type: string
+        client_ref:
+          type: string
+          description: Optional key you choose, one per intended message. A repeat with the same client_ref on this connection within 24 hours does not send again and returns the first response with replayed set to true.
     EditMessageRequest:
       allOf:
         - $ref: "#/components/schemas/MessageActionRequest"

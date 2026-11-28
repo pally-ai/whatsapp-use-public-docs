@@ -33,6 +33,31 @@ curl -X POST \
 
 Use `conversation_id` when you are replying inside a conversation returned by `GET /v1/whatsapp/conversations` or `GET /v1/whatsapp/sync`.
 
+## Retry without sending twice
+
+Add `client_ref` to make a send safe to retry. Choose one value per message you intend to send, for example a UUID.
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer $WHATSAPP_USE_API_KEY" \
+  -H "Content-Type: application/json" \
+  "$WHATSAPP_USE_BASE_URL/v1/whatsapp/messages/send" \
+  -d '{
+    "contact_id": "14155550123@s.whatsapp.net",
+    "text": "Hello from WhatsApp Use",
+    "client_ref": "order-4821-confirmation"
+  }'
+```
+
+If you repeat a request with the same `client_ref` on the same connection within 24 hours, WhatsApp Use does not send again. It returns the first request's response with `"replayed": true`.
+
+- A repeat that arrives while the first request is still sending waits for it and returns the same result.
+- If the first send started but its outcome was never recorded, the repeat returns `409` with `"code": "client_ref_in_progress"`. Check the chat before you send again with a new `client_ref`.
+- If you reuse a `client_ref` for a different action, the request returns `409` with `"code": "client_ref_conflict"`.
+- A request without `client_ref` always sends.
+
+`client_ref` also works on `POST /v1/whatsapp/messages/react`, `/messages/edit`, and `/messages/delete`. A repeat returns the first request's `command_id` and command result.
+
 <Info>
   Reactions, edits, deletes, read receipts, group creation, and participant updates are available in the REST API reference. Keep this guide focused on the first text send.
 </Info>
