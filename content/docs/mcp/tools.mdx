@@ -50,7 +50,7 @@ WhatsApp pairing and account management happen in the dashboard, not through nor
 | Tool | Required scope | Required arguments | Description |
 | --- | --- | --- | --- |
 | `whatsapp_list_messages` | `whatsapp:read` | `conversation_id` | List compact message previews in a known conversation. Use `whatsapp_resolve_conversation` first for named chats. |
-| `whatsapp_search_messages` | `whatsapp:read` | `query` | Search message contents by text, sender, conversation, and time range. Returns compact hits by default. |
+| `whatsapp_search_messages` | `whatsapp:read` | `query` | Search message contents by text, sender, conversation, and time range, ranked by relevance. Any part of a word of three or more characters matches. Returns compact hits by default. `complete: false` means the search stopped at the server deadline, so narrow it and retry. |
 | `whatsapp_get_thread_context` | `whatsapp:read` | `message_id` or `wa_message_id` | Canonical context tool for a specific message. Includes compact nearby messages and reply-chain context. |
 | `whatsapp_list_mentions` | `whatsapp:read` | None | List messages that mention the paired user, or a specific mentioned JID. |
 | `whatsapp_list_shared_items` | `whatsapp:read` | None | List compact files, images, locations, contact cards, polls, events, calls, and pinned/kept-message events. |
